@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Calculadora científica profesional desarrollada con HTML5, CSS3 y JavaScript ES6+ sin uso de eval().">
+  <title>SciCalc Pro — Calculadora Científica</title>
+  <link rel="stylesheet" href="styles.css">
+  <!-- defer garantiza que el DOM esté completamente parseado antes de ejecutar script.js -->
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="app-layout" aria-label="Aplicación de calculadora científica">
+
+    <!-- ==================== SECCIÓN PRINCIPAL: CALCULADORA ==================== -->
+    <section class="calculator" aria-label="Calculadora científica">
+
+      <!-- Cabecera: marca, selector angular, historial y tema -->
+      <header class="calc-header">
+        <div class="brand">
+          <span class="brand__dot" aria-hidden="true"></span>
+          <h1 class="brand__title">SciCalc <span>PRO</span></h1>
+        </div>
+
+        <div class="header-controls">
+          <button
+            type="button"
+            id="angle-mode-btn"
+            class="pill-btn"
+            title="Cambiar unidad angular (Grados / Radianes / Gradianes)"
+            aria-label="Cambiar unidad angular, actual DEG">
+            DEG
+          </button>
+
+          <button
+            type="button"
+            id="history-toggle-btn"
+            class="icon-btn"
+            title="Mostrar u ocultar historial"
+            aria-label="Mostrar u ocultar historial de operaciones"
+            aria-expanded="true"
+            aria-controls="history-panel">
+            &#128339;
+          </button>
+
+          <button
+            type="button"
+            id="theme-toggle-btn"
+            class="icon-btn"
+            title="Cambiar tema claro/oscuro"
+            aria-label="Cambiar tema visual">
+            &#9728;
+          </button>
+        </div>
+      </header>
+
+      <!-- Pantalla LCD / OLED -->
+      <div class="calc-display" role="region" aria-label="Pantalla de resultados">
+        <div class="display-status" aria-hidden="true">
+          <span id="ind-angle" class="indicator indicator--active">DEG</span>
+          <span id="ind-2nd" class="indicator">2nd</span>
+          <span id="ind-hyp" class="indicator">HYP</span>
+          <span id="ind-mem" class="indicator">M</span>
+        </div>
+
+        <div id="display-expression" class="display-expression" aria-label="Expresión matemática"></div>
+        <output id="display-result" class="display-result" aria-live="polite" aria-atomic="true">0</output>
+      </div>
+
+      <!-- Barra de memoria (MC, MR, M+, M-, MS) -->
+      <div class="memory-bar" role="group" aria-label="Controles de memoria">
+        <button type="button" class="mem-btn" data-mem="MC" title="Borrar memoria (Memory Clear)">MC</button>
+        <button type="button" class="mem-btn" data-mem="MR" title="Recuperar memoria (Memory Recall)">MR</button>
+        <button type="button" class="mem-btn" data-mem="M+" title="Sumar a memoria (Memory Add)">M+</button>
+        <button type="button" class="mem-btn" data-mem="M-" title="Restar de memoria (Memory Subtract)">M-</button>
+        <button type="button" class="mem-btn" data-mem="MS" title="Guardar en memoria (Memory Store)">MS</button>
+      </div>
+
+      <!-- Teclado científico y numérico (CSS Grid de 5 columnas) -->
+      <div class="keypad" id="keypad" role="group" aria-label="Teclado de la calculadora">
+
+        <!-- Fila 1: Modificadores, Constantes y Borrado Total -->
+        <button type="button" class="key key--mod" data-action="toggle-2nd" id="btn-2nd" aria-pressed="false" title="Activar funciones secundarias">2nd</button>
+        <button type="button" class="key key--mod" data-action="toggle-hyp" id="btn-hyp" aria-pressed="false" title="Activar funciones hiperbólicas">HYP</button>
+        <button type="button" class="key key--sci" data-action="insert" data-value="π" title="Constante Pi (3.14159...)">π</button>
+        <button type="button" class="key key--sci" data-action="insert" data-value="e" title="Número de Euler (2.71828...)">e</button>
+        <button type="button" class="key key--danger" data-action="clear-all" data-key="Escape" title="Borrar todo (Esc)">AC</button>
+
+        <!-- Fila 2: Trigonometría (dinámica con 2nd y HYP), Ans y Retroceso -->
+        <button type="button" class="key key--sci key--trig" data-action="func" data-trig="sin" data-value="sin(" title="Seno">sin</button>
+        <button type="button" class="key key--sci key--trig" data-action="func" data-trig="cos" data-value="cos(" title="Coseno">cos</button>
+        <button type="button" class="key key--sci key--trig" data-action="func" data-trig="tan" data-value="tan(" title="Tangente">tan</button>
+        <button type="button" class="key key--sci" data-action="ans" title="Insertar último resultado">Ans</button>
+        <button type="button" class="key key--danger" data-action="backspace" data-key="Backspace" title="Borrar último carácter (Retroceso)">&#9003;</button>
+
+        <!-- Fila 3: Potencias, Raíces y Factorial -->
+        <button type="button" class="key key--sci key--dual"
+                data-action="power-shortcut"
+                data-primary-label="x²" data-primary-val="^2"
+                data-secondary-label="x³" data-secondary-val="^3"
+                title="Cuadrado / Cubo">x²</button>
+
+        <button type="button" class="key key--sci key--dual"
+                data-action="func"
+                data-primary-label="√x" data-primary-val="sqrt("
+                data-secondary-label="∛x" data-secondary-val="cbrt("
+                title="Raíz cuadrada / Raíz cúbica">√x</button>
+
+        <button type="button" class="key key--sci key--dual"
+                data-action="power-or-base2"
+                data-primary-label="xʸ" data-primary-val="^"
+                data-secondary-label="2ˣ" data-secondary-val="2^("
+                data-key="^"
+                title="Potencia (^) / Base 2">xʸ</button>
+
+        <button type="button" class="key key--sci key--dual"
+                data-action="insert"
+                data-primary-label="10ˣ" data-primary-val="10^("
+                data-secondary-label="eˣ" data-secondary-val="exp("
+                title="Potencia de 10 / Exponencial natural">10ˣ</button>
+
+        <button type="button" class="key key--sci" data-action="postfix" data-value="!" data-key="!" title="Factorial">n!</button>
+
+        <!-- Fila 4: Logaritmos, Paréntesis y División -->
+        <button type="button" class="key key--sci key--dual"
+                data-action="func"
+                data-primary-label="log" data-primary-val="log("
+                data-secondary-label="log₂" data-secondary-val="log2("
+                title="Logaritmo base 10 / base 2">log</button>
+
+        <button type="button" class="key key--sci key--dual"
+                data-action="func"
+                data-primary-label="ln" data-primary-val="ln("
+                data-secondary-label="mod" data-secondary-val=" mod "
+                title="Logaritmo natural / Módulo">ln</button>
+
+        <button type="button" class="key key--sci" data-action="insert" data-value="(" data-key="(" title="Abrir paréntesis">(</button>
+        <button type="button" class="key key--sci" data-action="insert" data-value=")" data-key=")" title="Cerrar paréntesis">)</button>
+        <button type="button" class="key key--op" data-action="operator" data-value="÷" data-key="/" title="Dividir (/)">÷</button>
+
+        <!-- Fila 5: Inverso / Valor Absoluto + 7, 8, 9 + Multiplicar -->
+        <button type="button" class="key key--sci key--dual"
+                data-action="reciprocal"
+                data-primary-label="1/x" data-primary-val="reciprocal"
+                data-secondary-label="|x|" data-secondary-val="abs("
+                title="Inverso (1/x) / Valor absoluto">1/x</button>
+
+        <button type="button" class="key key--num" data-action="insert" data-value="7" data-key="7">7</button>
+        <button type="button" class="key key--num" data-action="insert" data-value="8" data-key="8">8</button>
+        <button type="button" class="key key--num" data-action="insert" data-value="9" data-key="9">9</button>
+        <button type="button" class="key key--op" data-action="operator" data-value="×" data-key="*" title="Multiplicar (*)">×</button>
+
+        <!-- Fila 6: Porcentaje / Aleatorio + 4, 5, 6 + Restar -->
+        <button type="button" class="key key--sci key--dual"
+                data-action="percent-or-rand"
+                data-primary-label="%" data-primary-val="%"
+                data-secondary-label="RND" data-secondary-val="rand"
+                data-key="%"
+                title="Porcentaje / Número aleatorio [0, 1)">%</button>
+
+        <button type="button" class="key key--num" data-action="insert" data-value="4" data-key="4">4</button>
+        <button type="button" class="key key--num" data-action="insert" data-value="5" data-key="5">5</button>
+        <button type="button" class="key key--num" data-action="insert" data-value="6" data-key="6">6</button>
+        <button type="button" class="key key--op" data-action="operator" data-value="−" data-key="-" title="Restar (-)">−</button>
+
+        <!-- Fila 7: Notación científica (EXP) / Parte entera + 1, 2, 3 + Sumar -->
+        <button type="button" class="key key--sci key--dual"
+                data-action="exp-or-floor"
+                data-primary-label="EXP" data-primary-val="E"
+                data-secondary-label="⌊x⌋" data-secondary-val="floor("
+                title="Notación científica (×10ⁿ) / Parte entera">EXP</button>
+
+        <button type="button" class="key key--num" data-action="insert" data-value="1" data-key="1">1</button>
+        <button type="button" class="key key--num" data-action="insert" data-value="2" data-key="2">2</button>
+        <button type="button" class="key key--num" data-action="insert" data-value="3" data-key="3">3</button>
+        <button type="button" class="key key--op" data-action="operator" data-value="+" data-key="+" title="Sumar (+)">+</button>
+
+        <!-- Fila 8: Cambio de signo, 0, Punto decimal e Igual -->
+        <button type="button" class="key key--sci" data-action="toggle-sign" title="Cambiar signo (±)">±</button>
+        <button type="button" class="key key--num" data-action="insert" data-value="0" data-key="0">0</button>
+        <button type="button" class="key key--num" data-action="insert" data-value="." data-key="." title="Separador decimal">.</button>
+        <button type="button" class="key key--equals" data-action="evaluate" data-key="Enter" title="Calcular resultado (Enter)">=</button>
+      </div>
+
+      <!-- Pie didáctico con atajos de teclado -->
+      <footer class="calc-footer">
+        <span>Teclado activo: <kbd>0-9</kbd> <kbd>+ - * / ^ ( )</kbd> <kbd>Enter</kbd> <kbd>Esc</kbd></span>
+      </footer>
+    </section>
+
+    <!-- ==================== PANEL LATERAL: HISTORIAL ==================== -->
+    <aside id="history-panel" class="history-panel" aria-label="Historial de cálculos">
+      <div class="history-panel__header">
+        <h2>Historial</h2>
+        <button type="button" id="clear-history-btn" class="text-btn" title="Eliminar todo el historial">Limpiar</button>
+      </div>
+
+      <ul id="history-list" class="history-list" aria-live="polite">
+        <li class="history-empty">Aún no hay operaciones registradas.</li>
+      </ul>
+    </aside>
+
+  </main>
+</body>
+</html>
